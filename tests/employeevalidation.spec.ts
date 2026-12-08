@@ -5,8 +5,8 @@ const { getConnection } = require('../dbConnection');
 test('Verify employee data from UI, API and MySQL', async ({ page }) => {
 
     // Generate a unique employee ID for every test run
-    //const empId = Math.floor(100000 + Math.random() * 900000);
-    const empId = 661291;
+    const empId = Math.floor(100000 + Math.random() * 900000);
+    //const empId = 661291;
 
     const employeeName = 'John Smith';
     const employeeSalary = 45000;
