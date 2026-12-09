@@ -9,17 +9,17 @@ checkout scm
 }
 stage('Install Dependencies') {
 steps {
-bat 'npm ci'
+sh 'npm ci'
 }
 }
 stage('Install Playwright Browsers') {
 steps {
-bat 'npx playwright install chromium'
+sh 'npx playwright install chromium'
 }
 }
 stage('Execute Playwright Tests') {
 steps {
-bat 'npx playwright test'
+sh 'npx playwright test'
 }
 }
 }
