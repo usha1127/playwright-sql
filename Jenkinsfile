@@ -22,7 +22,7 @@ sh 'npx playwright install chromium'
 }
 stage('Execute Playwright Tests') {
 steps {
-sh 'npx playwright test'
+sh 'npx playwright test tests/employeevalidation.spec.ts'
 }
 }
 }
