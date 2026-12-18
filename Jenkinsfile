@@ -13,7 +13,7 @@ pipeline {
         }
         stage('Build Docker Image') {
             steps {
-                sh 'docker build -t playwright-ts-tests .'
+                sh 'docker build --no-cache -t playwright-ts-tests .'
             }
         }
         stage('Run Playwright in Docker') {
@@ -21,7 +21,7 @@ pipeline {
                 script {
                     def testStatus = sh(
                         returnStatus: true,
-                        script: 'docker run --name playwright-test-run playwright-ts-tests'
+                        script: 'docker run playwright-ts-tests '
                     )
                     // Copy reports even when tests fail
                     sh(
