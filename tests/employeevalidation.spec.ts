@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 
 const { getConnection } = require('../dbConnection');
 
-test.only('Verify employee data from UI, API and MySQL', async ({ page }) => {
+test('Verify employee data from UI, API and MySQL', async ({ page }) => {
 
     // Generate a unique employee ID for every test run
     const empId = Math.floor(100000 + Math.random() * 900000);
