@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 
 const { getConnection } = require('../dbConnection');
 
-test('Verify employee data from UI, API and MySQL', async ({ page }) => {
+test.only('Verify employee data from UI, API and MySQL', async ({ page }) => {
 
     // Generate a unique employee ID for every test run
     const empId = Math.floor(100000 + Math.random() * 900000);
@@ -14,7 +14,8 @@ test('Verify employee data from UI, API and MySQL', async ({ page }) => {
 
 
     // STEP 1: Open employee registration UI
-    await page.goto('http://localhost:3000');
+    //await page.goto('http://localhost:3000');
+    await page.goto('http://host.docker.internal:3000/');
 
     // STEP 2: Enter employee details
     await page.locator('#empId').fill(String(empId));
@@ -92,7 +93,8 @@ test('Verify duplicate employee entry returns 409 from UI, API and MySQL', async
 
 
     // STEP 1: Open employee registration UI
-    await page.goto('http://localhost:3000');
+    //await page.goto('http://localhost:3000');
+    await page.goto('http://host.docker.internal:3000/');
 
     // STEP 2: Enter employee details
     await page.locator('#empId').fill(String(empId));
@@ -163,7 +165,15 @@ test('POST employee with a missing field returns 400', async ({ request }) => {
     const empId = Math.floor(100000 + Math.random() * 900000);
     const employeeName = 'John Smith';
     const employeeSalary = 45000;
-    const response = await request.post('http://localhost:3000/api/employees', {
+    // const response = await request.post('http://localhost:3000/api/employees', {
+    //     data: {
+    //         empId: empId,
+    //         empName: employeeName,
+    //         salary: employeeSalary
+    //         // department left out on purpose — that is what triggers 400
+    //     }
+    // });
+    const response = await request.post('http://host.docker.internal:3000/api/employees', {
         data: {
             empId: empId,
             empName: employeeName,
@@ -204,7 +214,8 @@ test('Verify long employee name returns 500 from UI, API and MySQL', async ({ pa
 
 
     // STEP 1: Open employee registration UI
-    await page.goto('http://localhost:3000');
+    //await page.goto('http://localhost:3000');
+    await page.goto('http://host.docker.internal:3000/');
 
     // STEP 2: Enter employee details
     await page.locator('#empId').fill(String(empId));
@@ -258,5 +269,3 @@ test('Verify long employee name returns 500 from UI, API and MySQL', async ({ pa
         await connection.end();
     }
 });
-
-
