@@ -1,43 +1,59 @@
 pipeline {
-agent any
-environment {
-PATH = "/usr/local/bin:${env.PATH}"
-}
-stages {
-stage('Checkout Code') {
-steps {
-echo 'Fetching code from GitHub'
-checkout scm
-}
-}
-stage('Install Dependencies') {
-steps {
-sh 'npm ci'
-}
-}
-stage('Install Playwright Browsers') {
-steps {
-sh 'npx playwright install chromium'
-}
-}
-stage('Execute Playwright Tests') {
-steps {
-sh 'npx playwright test tests/employeevalidation.spec.ts'
-}
-}
-}
-post {
-always {
-archiveArtifacts artifacts:
-'playwright-report/**, test-results/**',
-allowEmptyArchive: true
-echo 'Playwright execution completed'
-}
-success {
-echo 'All tests passed!'
-}
-failure {
-echo 'Some tests failed. Check the execution logs.'
-}
-}
+    agent any
+
+    environment {
+        PATH = "/usr/local/bin:${env.PATH}"
+    }
+
+    stages {
+        stage('Checkout Code') {
+            steps {
+                checkout scm
+            }
+        }
+        stage('Build Docker Image') {
+            steps {
+                sh 'docker build -t playwright-ts-tests .'
+            }
+        }
+        stage('Run Playwright in Docker') {
+            steps {
+                script {
+                    def testStatus = sh(
+                        returnStatus: true,
+                        script: 'docker run --name playwright-test-run playwright-ts-tests'
+                    )
+                    // Copy reports even when tests fail
+                    sh(
+                        returnStatus: true,
+                        script: 'docker cp playwright-test-run:/app/playwright-report playwright-report'
+                    )
+                    sh(
+                        returnStatus: true,
+                        script: 'docker cp playwright-test-run:/app/test-results test-results'
+                    )
+                    sh 'docker rm -f playwright-test-run'
+                    if (testStatus != 0) {
+                        error('Playwright tests failed inside Docker')
+                    }
+                }
+            }
+        }
+    }
+    post {
+        always {
+            archiveArtifacts(
+                artifacts: 'playwright-report/**,test-results/**',
+                allowEmptyArchive: true
+            )
+            publishHTML(target: [
+                reportName: 'Playwright HTML Report',
+                reportDir: 'playwright-report',
+                reportFiles: 'index.html',
+                keepAll: true,
+                alwaysLinkToLastBuild: true,
+                allowMissing: true
+            ])
+        }
+    }
 }
