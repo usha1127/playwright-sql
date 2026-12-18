@@ -5,7 +5,8 @@ export async function getConnection() {
             host: 'localhost',
             //host: 'host.docker.internal',
             user: 'root',
-            password: process.env.DB_PASSWORD,
+            //password: process.env.DB_PASSWORD,
+            password:'Ganapathy1127#',
             database: 'PracticeDB'
         });
         console.log('MySQL Database Connected Successfully!');
