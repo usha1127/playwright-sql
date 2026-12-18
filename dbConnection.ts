@@ -2,8 +2,8 @@ import mysql from 'mysql2/promise';
 export async function getConnection() {
     try {
         const connection = await mysql.createConnection({
-            //host: 'localhost',
-            host: 'host.docker.internal',
+            host: 'localhost',
+            //host: 'host.docker.internal',
             user: 'root',
             password: process.env.DB_PASSWORD,
             database: 'PracticeDB'
