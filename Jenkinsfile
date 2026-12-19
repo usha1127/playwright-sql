@@ -2,7 +2,7 @@ pipeline {
     agent any
 
     environment {
-        PATH = "/usr/local/bin:${env.PATH}"
+        PATH = "/Users/ushaparasuraman/.docker/bin:/usr/local/bin:${env.PATH}"
     }
 
     stages {
@@ -11,18 +11,23 @@ pipeline {
                 checkout scm
             }
         }
+
         stage('Build Docker Image') {
             steps {
                 sh 'docker build --no-cache -t playwright-ts-tests .'
             }
         }
+
         stage('Run Playwright in Docker') {
             steps {
                 script {
+                    sh 'docker rm -f playwright-test-run || true'
+
                     def testStatus = sh(
                         returnStatus: true,
-                        script: 'docker run playwright-ts-tests '
+                        script: 'docker run --name playwright-test-run playwright-ts-tests'
                     )
+
                     // Copy reports even when tests fail
                     sh(
                         returnStatus: true,
@@ -32,7 +37,9 @@ pipeline {
                         returnStatus: true,
                         script: 'docker cp playwright-test-run:/app/test-results test-results'
                     )
+
                     sh 'docker rm -f playwright-test-run'
+
                     if (testStatus != 0) {
                         error('Playwright tests failed inside Docker')
                     }
@@ -40,6 +47,7 @@ pipeline {
             }
         }
     }
+
     post {
         always {
             archiveArtifacts(
